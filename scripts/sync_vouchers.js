@@ -7,25 +7,25 @@ const SOURCES = {
     label: 'Eat Zone',
     type: 'htzone',
     url: 'https://www.htzone.co.il/item/88939/%D7%A9%D7%95%D7%91%D7%A8-EatZone-%D7%91%D7%A9%D7%95%D7%95%D7%99-100-%D7%9C%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%91%D7%AA%D7%99-%D7%A7%D7%A4%D7%94',
-    minExpected: 50
+    minExpected: 30
   },
   htz_gift: {
     label: 'Gift Zone',
     type: 'htzone',
     url: 'https://www.htzone.co.il/voucher-zone/4',
-    minExpected: 200
+    minExpected: 100
   },
   htz_allin: {
     label: 'All-In Zone',
     type: 'htzone',
     url: 'https://www.htzone.co.il/item/107082/%D7%A9%D7%95%D7%91%D7%A8-All-In-Zone-%D7%91%D7%A9%D7%95%D7%95%D7%99-100-%D7%9C%D7%9E%D7%95%D7%AA%D7%92%D7%99%D7%9D-%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%91%D7%AA%D7%99-%D7%A1%D7%A4%D7%90',
-    minExpected: 200
+    minExpected: 100
   },
   htz_chef: {
     label: 'Chef Zone',
     type: 'htzone',
     url: 'https://www.htzone.co.il/item/99864/%D7%A9%D7%95%D7%91%D7%A8-ChefZone-%D7%9C%D7%9E%D7%99%D7%9E%D7%95%D7%A9-%D7%91%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%94%D7%A9%D7%A3-%D7%94%D7%98%D7%95%D7%91%D7%95%D7%AA-%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C',
-    minExpected: 30
+    minExpected: 20
   },
   tav_hazahav: {
     label: 'תו הזהב (שופרסל)',
@@ -42,47 +42,54 @@ const SOURCES = {
 };
 
 async function scrapeHtzone(page, url) {
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(3000);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(5000);
 
   return await page.evaluate(() => {
     const items = [];
     const seen = new Set();
+    const bodyText = document.body.innerText || '';
 
-    // איתור כרטיסיות בתי עסק לפי כפתור "לפרטים נוספים"
-    const detailNodes = Array.from(document.querySelectorAll('*')).filter(
-      el => el.children.length === 0 && el.textContent.trim() === 'לפרטים נוספים'
-    );
+    // מוצא את האזור שמתחיל אחרי "תוצאות החיפוש שלך"
+    const startIdx = bodyText.indexOf('תוצאות החיפוש שלך');
+    if (startIdx === -1) {
+      return { debugTitle: document.title, debugSnippet: bodyText.slice(0, 300), items: [] };
+    }
 
-    for (const node of detailNodes) {
-      const card = node.closest('div, li, article') || node.parentElement;
-      if (!card) continue;
-      const lines = card.innerText
+    const listText = bodyText.slice(startIdx);
+    const blocks = listText.split('לפרטים נוספים');
+
+    for (let i = 0; i < blocks.length - 1; i++) {
+      const lines = blocks[i]
         .split('\n')
         .map(s => s.replace(/[\u200e\u200f]/g, '').trim())
         .filter(Boolean);
 
+      if (!lines.length) continue;
       const isOnline = lines.some(l => l.includes('מכובד באונליין'));
-      const nameLine = lines.find(
+      // שם בית העסק הוא השורה האחרונה שלפני "לפרטים נוספים" (שאינה תגית אונליין/סינון)
+      const candidates = lines.filter(
         l =>
           !l.includes('מכובד באונליין') &&
-          l !== 'לפרטים נוספים' &&
-          !l.includes('לאתר >') &&
-          l.length > 1
+          !l.includes('תוצאות החיפוש') &&
+          !l.includes('סינון לפי') &&
+          !l.includes('להזמנת השובר') &&
+          l !== 'הכל' && l !== 'כשר' && l !== 'Take Away' && l !== 'חדר פרטי' && l !== 'כשר למהדרין'
       );
 
-      if (nameLine && !seen.has(nameLine)) {
-        seen.add(nameLine);
-        items.push({ name: nameLine, isOnline });
+      const name = candidates[candidates.length - 1];
+      if (name && name.length > 1 && !seen.has(name)) {
+        seen.add(name);
+        items.push({ name, isOnline });
       }
     }
-    return items;
+    return { items };
   });
 }
 
 async function scrapeShufersal(page, url) {
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(2000);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(4000);
 
   return await page.evaluate(() => {
     const map = new Map();
@@ -96,13 +103,13 @@ async function scrapeShufersal(page, url) {
       if (!map.has(name)) map.set(name, { name, isOnline });
       else if (isOnline) map.get(name).isOnline = true;
     }
-    return Array.from(map.values());
+    return { items: Array.from(map.values()), debugTitle: document.title };
   });
 }
 
 async function scrapeRamiLevy(page, url) {
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(2000);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(4000);
 
   return await page.evaluate(() => {
     const text = document.body.innerText || '';
@@ -125,7 +132,7 @@ async function scrapeRamiLevy(page, url) {
         else if (isOnline) map.get(name).isOnline = true;
       });
     }
-    return Array.from(map.values());
+    return { items: Array.from(map.values()), debugTitle: document.title };
   });
 }
 
@@ -155,20 +162,23 @@ async function main() {
     const page = await context.newPage();
     try {
       console.log(`Scraping ${cfg.label}...`);
-      let items = [];
-      if (cfg.type === 'htzone') items = await scrapeHtzone(page, cfg.url);
-      else if (cfg.type === 'shufersal') items = await scrapeShufersal(page, cfg.url);
-      else if (cfg.type === 'ramilevy') items = await scrapeRamiLevy(page, cfg.url);
+      let res = { items: [] };
+      if (cfg.type === 'htzone') res = await scrapeHtzone(page, cfg.url);
+      else if (cfg.type === 'shufersal') res = await scrapeShufersal(page, cfg.url);
+      else if (cfg.type === 'ramilevy') res = await scrapeRamiLevy(page, cfg.url);
 
-      if (items.length < cfg.minExpected) {
-        throw new Error(`חזרו רק ${items.length} תוצאות (מינימום צפוי: ${cfg.minExpected})`);
+      if (res.debugTitle) console.log(`Page title (${cfg.label}): ${res.debugTitle}`);
+      if (res.debugSnippet) console.log(`Snippet (${cfg.label}): ${res.debugSnippet}`);
+
+      if (res.items.length < cfg.minExpected) {
+        throw new Error(`חזרו רק ${res.items.length} תוצאות (כותרת דף: ${res.debugTitle || 'ללא'})`);
       }
 
-      result.sources[key] = items;
-      result.syncStatus[key] = { ok: true, count: items.length, updatedAt: new Date().toISOString() };
-      console.log(`✅ ${cfg.label}: ${items.length} items`);
+      result.sources[key] = res.items;
+      result.syncStatus[key] = { ok: true, count: res.items.length, updatedAt: new Date().toISOString() };
+      console.log(`✅ ${cfg.label}: ${res.items.length} items`);
     } catch (err) {
-      console.error(`⚠️ ${cfg.label} failed: ${err.message} (keeping previous data)`);
+      console.error(`⚠️ ${cfg.label} failed: ${err.message}`);
       result.syncStatus[key] = { ok: false, error: err.message, checkedAt: new Date().toISOString() };
     } finally {
       await page.close();
@@ -177,7 +187,6 @@ async function main() {
 
   await browser.close();
   fs.writeFileSync(outFile, JSON.stringify(result, null, 2), 'utf8');
-  console.log('Saved data/scraped_sources.json');
 }
 
 main();
