@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-03T14:57:42.758Z",
+  "sources": {},
+  "syncStatus": {
+    "htz_eat": {
+      "ok": false,
+      "error": "חזרו רק 0 תוצאות (מינימום צפוי: 50)",
+      "checkedAt": "2026-12-03T14:58:04.697Z"
+    },
+    "htz_gift": {
+      "ok": false,
+      "error": "חזרו רק 0 תוצאות (מינימום צפוי: 200)",
+      "checkedAt": "2026-12-03T14:58:30.809Z"
+    },
+    "htz_allin": {
+      "ok": false,
+      "error": "page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.htzone.co.il/item/107082/%D7%A9%D7%95%D7%91%D7%A8-All-In-Zone-%D7%91%D7%A9%D7%95%D7%95%D7%99-100-%D7%9C%D7%9E%D7%95%D7%AA%D7%92%D7%99%D7%9D-%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%91%D7%AA%D7%99-%D7%A1%D7%A4%D7%90\", waiting until \"networkidle\"\n",
+      "checkedAt": "2026-12-03T14:59:30.904Z"
+    },
+    "htz_chef": {
+      "ok": false,
+      "error": "page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.htzone.co.il/item/99864/%D7%A9%D7%95%D7%91%D7%A8-ChefZone-%D7%9C%D7%9E%D7%99%D7%9E%D7%95%D7%A9-%D7%91%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%94%D7%A9%D7%A3-%D7%94%D7%98%D7%95%D7%91%D7%95%D7%AA-%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C\", waiting until \"networkidle\"\n",
+      "checkedAt": "2026-12-03T15:00:30.991Z"
+    },
+    "tav_hazahav": {
+      "ok": false,
+      "error": "page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://tavhazahav.shufersal.co.il/tavhazahav/\", waiting until \"networkidle\"\n",
+      "checkedAt": "2026-12-03T15:01:31.052Z"
+    },
+    "rami_levy": {
+      "ok": false,
+      "error": "חזרו רק 0 תוצאות (מינימום צפוי: 20)",
+      "checkedAt": "2026-12-03T15:01:33.861Z"
+    }
+  }
+}
