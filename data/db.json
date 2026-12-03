@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-03T17:57:00.000Z",
+  "vouchers": [
+    { "id": "htz_eat", "name": "Eat Zone" },
+    { "id": "htz_gift", "name": "Gift Zone" },
+    { "id": "htz_allin", "name": "All-In Zone" },
+    { "id": "htz_chef", "name": "Chef Zone" },
+    { "id": "tav_hazahav", "name": "תו הזהב" },
+    { "id": "rami_levy", "name": "התו המלא" }
+  ],
+  "loyaltyClubs": [
+    { "id": "dream_card", "name": "דרים קארד" },
+    { "id": "delta", "name": "דלתא" },
+    { "id": "hapoel_haning", "name": "הפנינג" }
+  ],
+  "brands": []
+}
