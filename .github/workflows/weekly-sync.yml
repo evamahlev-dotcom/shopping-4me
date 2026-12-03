@@ -20,18 +20,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies & Chromium
-        run: |
-          npm install
-          npx playwright install chromium
-
-      - name: Run Vouchers Scraper
-        run: npm run sync
+      - name: Run Vouchers Sync
+        run: node scripts/sync_vouchers.js
 
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/scraped_sources.json
-          git diff --staged --quiet || git commit -m "Auto-sync vouchers data"
+          git add data/db.json
+          git diff --staged --quiet || git commit -m "Sync vouchers DB from Google Sheets"
           git push
