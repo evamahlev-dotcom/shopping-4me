@@ -1,0 +1,11 @@
+{
+  "name": "shopping-4me-sync",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync_vouchers.js"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
